@@ -1,0 +1,105 @@
+# Take-Home Task: **Web3 Message Signer & Verifier**
+React + Dynamic.xyz Headless Implementation (Frontend) | Node.js + Express (Backend)
+
+## 🎯 Objective
+Build a full-stack Web3 app that allows a user to:
+1. Authenticate using a **Dynamic.xyz embedded wallet headless implementation https://docs.dynamic.xyz/headless/headless-email** ⚠️ Do not simply implement the Widget ⚠️
+2. Enter and **sign a custom message** of the user's choosing
+3. Send the signed message to a **Node.js + Express** backend
+4. Backend verifies the signature and responds with validity + address
+
+## 🔧 Requirements
+
+### 🧩 Frontend (React 18+)
+* Integrate Dynamic.xyz Embedded Wallet
+* After authentication:
+   * Show connected wallet address
+   * Provide a form to input a custom message
+   * Let user sign the message
+   * Submit `{ message, signature }` to backend
+* Show result from backend:
+   * Whether the signature is valid
+   * Which wallet signed it
+* Allow signing multiple messages (show a local history)
+
+**Note:** How you structure the React app is up to you — but the app complexity is high enough that good React patterns will shine through.
+
+### 🌐 Backend (Node.js + Express – required)
+* Create a REST API endpoint: `POST /verify-signature`
+* Accept:
+```json
+{ "message": "string", "signature": "string" }
+```
+* Use `ethers.js` (or `viem`) to:
+   * Recover the signer from the signature
+   * Validate the signature
+* Return:
+```json
+{ "isValid": true, "signer": "0xabc123...", "originalMessage": "..." }
+```
+
+## Behavior & Constraints
+* Session state can be in-memory (no DB required)
+* Message signing history should persist across React component state or localStorage
+* No third-party signature validation services — use raw `ethers.js`, `viem` or similar in backend
+
+## 🚀 Submission Guidelines
+* Submit a **PR to the GitHub repo**
+* Include:
+   * Setup instructions for both frontend and backend in a README.md file
+   * Notes on any trade-offs made or areas you'd improve
+   * A test suite with all tests passing
+* Bonus: Implement headless **multi-factor auth** to seucre the user https://docs.dynamic.xyz/headless/headless-mfa
+* Bonus: Link to deployed version (e.g., Vercel frontend, Render backend)
+
+## ✅ Evaluation Focus
+| Area | Evaluated On |
+|------|-------------|
+| **React architecture** | Component design, state flow, hooks, separation of concerns |
+| **Dynamic.xyz usage** | Clean login, wallet context management, signing flow |
+| **Node.js + Express** | REST API correctness, signature validation logic, modularity |
+| **Code quality** | Readability, organization, error handling, TypeScript use |
+| **User experience** | Clear flows, responsive feedback, intuitive UI |
+| **Extensibility** | Evidence of scalable thought (e.g., room for auth, roles, message types) |
+| **Design** | Beautiful UX design skills are important to us. Make the app look and feel great |
+
+---
+
+## Setup & Run
+
+### Backend
+
+1. Navigate to `backend/` and install dependencies:
+   ```bash
+   cd backend && npm i
+   ```
+2. Run tests:
+   ```bash
+   npm test
+   ```
+3. Start dev server:
+   ```bash
+   npm run dev
+   ```
+   The backend runs on `http://localhost:4000`.
+
+### Frontend
+
+1. Navigate to `frontend/` and install dependencies:
+   ```bash
+   cd frontend && npm i
+   ```
+2. Create `.env.local` with backend URL:
+   ```bash
+   echo "VITE_BACKEND_URL=http://localhost:4000" > .env.local
+   ```
+3. Start dev server:
+   ```bash
+   npm run dev
+   ```
+
+## Notes
+
+- Dynamic headless embedded wallet integration points are stubbed in `frontend/src/App.tsx` (function `fakeHeadlessLogin` and `signMessage`). Replace with Dynamic headless flows (`@dynamic-labs/sdk-react-core` headless methods) during integration.
+- Backend endpoint implemented: `POST /verify-signature` using `ethers.verifyMessage`.
+- Frontend maintains signing history in `localStorage` and can re-verify previous entries.
